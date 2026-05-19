@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "366945180557",
+    "project_id": "gestobra-pro",
+    "storage_bucket": "gestobra-pro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:366945180557:android:ed7d204621539ebcfc3bc4",
+        "android_client_info": {
+          "package_name": "com.example.constructora_tfg"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "366945180557-5gbp6jm219hqf7rb3ocoef4778q1i17g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.constructora_tfg",
+            "certificate_hash": "c652dfcfa881429d113f0d2df2d6b95c0151c00b"
+          }
+        },
+        {
+          "client_id": "366945180557-mhvcvr07vr9ag0tr131h1qet8st19i6m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBB35lv3IfyUagRzsbAaGxu3RVqKgL1QvQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "366945180557-mhvcvr07vr9ag0tr131h1qet8st19i6m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
