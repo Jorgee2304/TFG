@@ -1,3 +1,4 @@
+//Calse modelo que representa la API del Clima
 class Clima {
   final double temp;
   final String condicion;
@@ -13,8 +14,9 @@ class Clima {
     required this.humedad,
   });
 
+  //Esta función convierte el JSON que envía el 
+  //servidor en un objeto que Flutter entiende.
   factory Clima.fromJson(Map<String, dynamic> json) {
-  // Si por lo que sea no viene el campo 'current', evitamos el crash
   if (json['current'] == null) {
     throw Exception("Respuesta de la API incompleta");
   }
@@ -27,14 +29,4 @@ class Clima {
     humedad: (json['current']['humidity'])
   );
 }
-
-  /*factory Clima.fromJson(Map<String, dynamic> json) {
-    return Clima(
-      temp: json['current']['temp_c'].toDouble(),
-      condicion: json['current']['condition']['text'],
-      iconoUrl: "https:${json['current']['condition']['icon']}",
-      viento: json['current']['wind_kph'].toDouble(),
-      humedad: json['current']['humidity'],
-    );
-  }*/
 }

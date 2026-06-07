@@ -15,6 +15,11 @@ import java.util.List;
 @RequestMapping("/api/incidencias")
 public class IncidenciaController {
 
+    /**
+     * Controlador REST para la gestión de Fases.
+     * Expone los endpoints de la API para el consumo desde el cliente móvil.
+     */
+
     @Autowired
     private IncidenciaService incidenciaService;
 
@@ -25,19 +30,36 @@ public class IncidenciaController {
         return ResponseEntity.ok(incidenciaService.listarTodas());
     }
 
-    @GetMapping("/obra/{id}")
-    public ResponseEntity<List<Incidencia>> ListarPorObra(@PathVariable Long id){
-        return ResponseEntity.ok(incidenciaService.listarPorObra(id));
+    /**
+     * Metodo creado para listar las incidencias Pendientes
+     */
+    @GetMapping("/obra/{id}/pendientes")
+    public ResponseEntity<List<Incidencia>> ListarPorObraPendiente(@PathVariable Long id){
+        return ResponseEntity.ok(incidenciaService.listarPorObraPendiente(id));
     }
 
-    @PostMapping
-    public ResponseEntity<Incidencia> crear(@RequestBody Incidencia incidencia) {
-        return ResponseEntity.ok(incidenciaService.crear(incidencia));
+    /**
+     * Metodo creado para listar las incidencias Resueltas
+     */
+    @GetMapping("/obra/{id}/resueltas")
+    public ResponseEntity<List<Incidencia>> ListarPorObraResueltas(@PathVariable Long id){
+        return ResponseEntity.ok(incidenciaService.listarPorObraResueltas(id));
     }
 
+    /**
+     * Metodo creado para crear una incidencia de una obra
+     */
+    @PostMapping("/obra/{obraId}")
+    public ResponseEntity<Incidencia> crear(@RequestBody Incidencia incidencia, @PathVariable Long obraId) {
+        return ResponseEntity.ok(incidenciaService.crear(incidencia, obraId));
+    }
+
+    /**
+     * Metodo creado para cambiar el estado de una Incidencia
+     */
     @PatchMapping("/{id}/estado")
-    public ResponseEntity<Incidencia> actualizarEstado(@PathVariable Long id, @RequestParam EstadoIncidencia estado) {
-        Incidencia actualizada = incidenciaService.cambiarEstado(id, estado);
+    public ResponseEntity<Incidencia> actualizarEstado(@PathVariable Long id) {
+        Incidencia actualizada = incidenciaService.cambiarEstado(id);
         return (actualizada != null) ? ResponseEntity.ok(actualizada) : ResponseEntity.notFound().build();
     }
 }

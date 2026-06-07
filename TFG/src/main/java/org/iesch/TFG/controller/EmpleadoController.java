@@ -14,6 +14,11 @@ import java.util.List;
 
 public class EmpleadoController {
 
+    /**
+     * Controlador REST para la gestión de Empleados.
+     * Expone los endpoints de la API para el consumo desde el cliente móvil.
+     */
+
     @Autowired
     private EmpleadoService empleadoService;
 
@@ -29,19 +34,19 @@ public class EmpleadoController {
         return empleadoService.asignarEmpresa(trId, emId);
     }
 
-    //Listar Empleado por ID
+    //Buscar empleado por ID
     @GetMapping("{id}")
     public ResponseEntity<Empleado> mostrarEmpleadoPorId(@PathVariable Long id){
         return ResponseEntity.ok(empleadoService.listarPorId(id));
     }
 
-    //Añadir Empleado
+    //Crear Empleado
     @PostMapping
     public ResponseEntity<Empleado> crear(@RequestBody Empleado p) {
         return ResponseEntity.ok(empleadoService.guardar(p));
     }
 
-    //Eliminar Empleado
+    //Borrar Empleado
     @DeleteMapping("{id}")
     public ResponseEntity<?> borrar(@PathVariable Long id){
         empleadoService.eliminar(id);

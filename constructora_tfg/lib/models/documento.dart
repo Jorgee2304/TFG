@@ -1,3 +1,4 @@
+//Clase modelo que representa la entidad Documento
 class Documento {
   final int id;
   final String nombre;
@@ -14,6 +15,8 @@ class Documento {
     required this.url,
   });
 
+  //Esta función convierte el JSON que envía el 
+  //servidor en un objeto que Flutter entiende.
   factory Documento.fromJson(Map<String, dynamic> json) {
     return Documento(
       id: json['id'],

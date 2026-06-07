@@ -1,11 +1,15 @@
 package org.iesch.TFG.modelo.dto;
 
 public class ResumenObraDTO {
+
+    /**
+     * Clase utilizada para pasar los datos del resumen de una obra
+     */
+
     private double porcentajeProgreso;
     private long incidenciasAbiertas;
     private long totalTrabajadores;
 
-    // Constructor, Getters y Setters
     public ResumenObraDTO(double porcentaje, long incidencias, long trabajadores) {
         this.porcentajeProgreso = porcentaje;
         this.incidenciasAbiertas = incidencias;
@@ -47,5 +51,4 @@ public class ResumenObraDTO {
                 ", totalTrabajadores=" + totalTrabajadores +
                 '}';
     }
-    // ... genera los getters y setters ...
 }

@@ -7,6 +7,12 @@ import org.iesch.TFG.modelo.enums.Rol;
 @Table(name = "usuarios")
 public class Usuario {
 
+    /**
+     * Entidad JPA que representa a los usuarios del sistema.
+     * Mapea la tabla 'usuarios' y gestiona la autenticación y autorización
+     * mediante el rol asignado (ADMIN o USER).
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

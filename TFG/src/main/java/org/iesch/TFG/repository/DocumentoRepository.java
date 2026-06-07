@@ -9,5 +9,11 @@ import java.util.List;
 
 @Repository
 public interface DocumentoRepository extends JpaRepository<Documento, Long> {
-    // Cambia findbyObra_id por findByObra_Id (la B y la I en mayúsculas)
+
+    /**
+     * Repositorio para la persistencia de la entidad Usuario.
+     * Proporciona operaciones CRUD base mediante JpaRepository.
+     */
+
+    //Lista los documentos de una obra
     List<Documento> findByObra_Id(Long id);}

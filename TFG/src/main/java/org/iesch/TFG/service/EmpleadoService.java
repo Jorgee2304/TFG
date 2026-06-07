@@ -15,6 +15,11 @@ import java.util.List;
 @Service
 public class EmpleadoService {
 
+    /**
+     * Servicio que centraliza la lógica de negocio de los Empleados.
+     * Garantiza la integridad de datos mediante transacciones.
+     */
+
     @Autowired
     private EmpleadoRepository empleadoRepository;
 
@@ -26,7 +31,9 @@ public class EmpleadoService {
         return empleadoRepository.findAll();
     }
 
-    //Metodo para asignar empresas a los empleados
+    /**
+     * Asigna un empleado en una empresa
+     */
     @Transactional
     public Empleado asignarEmpresa(Long empleadoId, Long empresaId) {
         Empleado empleado = empleadoRepository.findById(empleadoId)
@@ -38,7 +45,9 @@ public class EmpleadoService {
         return empleadoRepository.save(empleado);
     }
 
-    //Listar empleado por ID
+    /**
+     * Lista un empleado por su identificador
+     * */
     public Empleado listarPorId(Long id) {
         return empleadoRepository.findById(id).orElse(null);
     }
@@ -48,7 +57,9 @@ public class EmpleadoService {
         return empleadoRepository.save(p);
     }
 
-    //Listar empleados por empresa
+    /**
+     * Muestra una lista de los empleados de una empresa
+     */
     public List<Empleado> listarPorEmpresa(Long empresaId) {
         return empleadoRepository.findByEmpresaId(empresaId);
     }

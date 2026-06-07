@@ -10,18 +10,26 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    /**
+     * Controlador REST para la gestión de Autenticación.
+     * Expone los endpoints de la API para el consumo desde el cliente móvil.
+     */
+
     @Autowired
     private UsuarioService usuarioService;
 
+    /**
+     * Metodo usado para comprobar el login de los usuarios
+     **/
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Login loginRequest) {
         Usuario usuario = usuarioService.autenticar(loginRequest);
-
         if (usuario != null) {
             return ResponseEntity.ok(usuario); // 200 OK con los datos del usuario
         } else {
@@ -30,6 +38,9 @@ public class AuthController {
         }
     }
 
+    /**
+     * Metodo usado para comprobar el login de los usuarios con google
+     **/
     @PostMapping("/google")
     public ResponseEntity<Usuario> loginGoogle(@RequestBody Map<String, String> body) {
         String email = body.get("email");

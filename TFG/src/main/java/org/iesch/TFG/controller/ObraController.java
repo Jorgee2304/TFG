@@ -17,10 +17,17 @@ import java.util.Optional;
 @RequestMapping("/api/obra")
 public class ObraController {
 
+    /**
+     * Controlador REST para la gestión de Obras.
+     * Expone los endpoints de la API para el consumo desde el cliente móvil.
+     */
+
     @Autowired
     private ObraService obraService;
 
-    //Listamos todas las obras
+    /**
+     * Metodo creado para listar todas las obras
+     */
     @GetMapping
     public ResponseEntity<List<Obra>> mostrarObras(){
         return ResponseEntity.ok(obraService.listarTodas());
@@ -32,19 +39,26 @@ public class ObraController {
         return ResponseEntity.ok(obraService.listarPorId(id));
     }
 
-    //Listar Obra por Id del cliente
+    /**
+     * Metodo creado para listar las Obras segun el Id del Cliente
+     */
     @GetMapping("/cliente/{id}")
     public ResponseEntity<List<Obra>> mostrarPorIdCLiente(@PathVariable Long id){
         return ResponseEntity.ok(obraService.listarPorIdCliente(id));
     }
 
-    //Crear nueva Obra
+    /**
+     * Metodo creado para crear nuevas Obras(con sus fases)
+     */
     @PostMapping
     public ResponseEntity<?> crearObra(@RequestBody Obra obra){
         return ResponseEntity.ok(obraService.crearObraConFases(obra));
     }
 
-    //Borrar una obra
+    /**
+     * Metodo creado para eliminar una Obra
+     * Usamos transactional para asegurar la consistencia transaccional
+     **/
     @DeleteMapping("{id}")
     @Transactional
     public ResponseEntity<?> borrarObra(@PathVariable Long id){
@@ -64,22 +78,26 @@ public class ObraController {
         return ResponseEntity.ok(obraService.calcularProgresoGlobal(id));
     }
 
+    /**
+     * Metodo creado para Obtener el resumen de una obra
+     */
     @GetMapping("/{id}/resumen")
     public ResponseEntity<ResumenObraDTO> obtenerResumen(@PathVariable Long id) {
         ResumenObraDTO resumen = obraService.obtenerResumen(id);
         return ResponseEntity.ok(resumen);
     }
 
+    /**
+     * Metodo crado para mostrar las Empresas de una Obra
+     */
     @GetMapping("/{id}/personal")
     public ResponseEntity<List<Empresa>> obtenerPersonalDeObra(@PathVariable Long id) {
         return ResponseEntity.ok(obraService.listarEmpresas(id));
     }
 
-    @PostMapping("/{obraId}/asignar-empresa/{empresaId}")
-    public Obra asignarEmpresa(@PathVariable Long obraId, @PathVariable Long empresaId) {
-        return obraService.asignarEmpresaAObra(obraId, empresaId);
-    }
-
+    /**
+     * Metodo creado para vincular una obra a un Usuario
+     */
     @PutMapping("/{id}/vincular/{usuarioId}")
     @Transactional
     public ResponseEntity<Obra> vincularObra(@PathVariable Long id, @PathVariable Long usuarioId) {

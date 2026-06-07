@@ -1,3 +1,4 @@
+//Clase modelo que representa la entidad Usuario
 class Usuario {
   final int id;
   final String nombre;
@@ -11,8 +12,8 @@ class Usuario {
     required this.rol,
   });
 
-  // Esta función es MAGIA: convierte el JSON que envía Spring Boot 
-  // en un objeto que Flutter entiende.
+  //Esta función convierte el JSON que envía el 
+  //servidor en un objeto que Flutter entiende.
   factory Usuario.fromJson(Map<String, dynamic> json) {
     return Usuario(
       id: json['id'],
@@ -22,6 +23,7 @@ class Usuario {
     );
   }
   
+  //Esta función envía los datos al servidor
   Map<String, dynamic> toJson() {
     return {
       'id': id,

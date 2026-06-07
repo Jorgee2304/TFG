@@ -1,54 +1,26 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Preferences {
-  static late SharedPreferences _preferencias;
+  static late SharedPreferences _preferences; 
 
-  //Creamos las propiedades globales que luego usaremos
-  static String _nombre = ""; //Nombre que usaremos
-  static bool _isDarkMode = false; //Variable para cambiar el aspecto
-  static bool _ubicacionUser = false; //Variable para pedir la ubicacion
-  static bool _camaraPermiso = false; //Variable para pedir permiso a la camara
-
-  static Future init() async {
-    _preferencias = await SharedPreferences.getInstance();
+  //Método obligatorio para inicializar el disco local en el main.dart
+  static Future<void> init() async {
+    _preferences = await SharedPreferences.getInstance();
   }
 
-  //Creamos los metodos para devolver los valores
-  static get nombre {
-    return _preferencias.getString('nombre') ?? _nombre;
-  }
+  //Nombre
+  static String get nombre => _preferences.getString('nombre') ?? "";
+  static set nombre(String value) => _preferences.setString('nombre', value);
 
-  static set nombre(String nombre) {
-    _nombre = nombre;
-    _preferencias.setString('nombre', nombre);
-  }
+  //Modo Oscuro
+  static bool get isDarkMode => _preferences.getBool('isDarkMode') ?? false;
+  static set isDarkMode(bool value) => _preferences.setBool('isDarkMode', value);
 
-  static get isDarkMode {
-    return _preferencias.getBool('modo_oscuro') ?? _isDarkMode;
-  }
+  //Ubicación
+  static bool get ubicacionUser => _preferences.getBool('ubicacionUser') ?? false;
+  static set ubicacionUser(bool value) => _preferences.setBool('ubicacionUser', value);
 
-  static set isDarkMode(bool darkMode) {
-    _isDarkMode = darkMode;
-    _preferencias.setBool('modo_oscuro', darkMode);
-  }
-
-  static get camara {
-    return _preferencias.getBool('camara') ?? _camaraPermiso;
-  }
-
-  static set camara(bool camara) {
-    _camaraPermiso = camara;
-    _preferencias.setBool('camara', camara);
-  }
-
-  static get ubicacion {
-    return _preferencias.getBool('ubicacion') ?? _ubicacionUser;
-  }
-
-  static set ubicacion(bool ubicacion) {
-    _ubicacionUser = ubicacion;
-    _preferencias.setBool('ubicacion', ubicacion);
-  }
-
-
+  //Cámara
+  static bool get camaraPermiso => _preferences.getBool('camaraPermiso') ?? false;
+  static set camaraPermiso(bool value) => _preferences.setBool('camaraPermiso', value);
 }

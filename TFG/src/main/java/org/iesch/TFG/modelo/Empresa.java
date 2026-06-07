@@ -9,6 +9,12 @@ import java.util.List;
 @Table(name = "empresas")
 public class Empresa {
 
+    /**
+     * Entidad JPA que representa a una empresa subcontratada.
+     * Mapea la tabla 'empresas' y gestiona la relación One-to-Many con sus empleados,
+     * además de la relación Many-to-Many con las obras en las que participa.
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

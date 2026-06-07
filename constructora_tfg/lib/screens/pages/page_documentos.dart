@@ -1,14 +1,16 @@
-import 'dart:io';
+// ignore_for_file: unnecessary_non_null_assertion
+
 import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/obra.dart';
 import '../../models/documento.dart';
 import '../../services/documento_service.dart';
 
+//Clase que muestra los documentos de la obra 
 class PageDocumentos extends StatefulWidget {
   final Obra obra;
-  const PageDocumentos({super.key, required this.obra});
+  final bool esAdmin;
+  const PageDocumentos({super.key, required this.obra, required this.esAdmin});
 
   @override
   State<PageDocumentos> createState() => _PageDocumentosState();
@@ -24,7 +26,7 @@ class _PageDocumentosState extends State<PageDocumentos> {
     _refrescarDocs();
   }
 
-  // Método para cargar o actualizar la lista
+  //Método que actualiza la lista de los documentos
   void _refrescarDocs() {
     setState(() {
       _documentosFuture = _docService.listarPorObra(widget.obra.id!);
@@ -34,44 +36,34 @@ class _PageDocumentosState extends State<PageDocumentos> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
       body: FutureBuilder<List<Documento>>(
         future: _documentosFuture,
         builder: (context, snapshot) {
+          //Verificamos que se hayan obtenido bien los datos
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          if (snapshot.hasError) {
-            return _buildErrorState();
-          }
-
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return _buildEmptyState();
           }
-
-          final docs = snapshot.data!;
-          return RefreshIndicator(
-            onRefresh: () async => _refrescarDocs(),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: docs.length,
-              itemBuilder: (context, index) => _buildItemDoc(docs[index]),
-            ),
+          return ListView.builder(
+            padding: const EdgeInsets.all(10),
+            itemCount: snapshot.data!.length,
+            itemBuilder: (context, index) => _buildItemDoc(snapshot.data![index]),
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _subirArchivo,
-        label: const Text("SUBIR DOCUMENTO"),
-        icon: const Icon(Icons.upload_file),
+      floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.deepOrange,
+        //Muestar una carta para confirmar la acción
+        onPressed: () => _mostrarDialogoFormulario(),
+        child: const Icon(Icons.upload_file, color: Colors.white),
       ),
     );
   }
 
-  // --- WIDGETS DE LA INTERFAZ ---
-
+  //Crea una carta por cada documneto en dicha obra,
+  //mostrando el nombre y tipo de documento
   Widget _buildItemDoc(Documento doc) {
     return Card(
       elevation: 2,
@@ -79,168 +71,130 @@ class _PageDocumentosState extends State<PageDocumentos> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       child: ListTile(
         leading: _getIconForType(doc.tipo),
-        title: Text(
-          doc.nombre,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text("${doc.tipo} • ${doc.fechaSubida}"),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.visibility, color: Colors.blue),
-              onPressed: () => _abrirDoc(doc),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-              onPressed: () => _confirmarBorrado(doc),
-            ),
-          ],
-        ),
+        title: Text(doc.nombre, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text("Tipo: ${doc.tipo}"),
+        trailing: widget.esAdmin
+            ? IconButton(
+                icon: const Icon(Icons.delete, color: Colors.redAccent),
+                onPressed: () => _confirmarBorrado(doc),
+              )
+            : const Icon(Icons.open_in_new, color: Colors.blue),
+        onTap: () => _abrirDoc(doc),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.folder_open, size: 80, color: Colors.grey[300]),
-          const SizedBox(height: 10),
-          const Text(
-            "No hay documentos en esta obra",
-            style: TextStyle(color: Colors.grey),
+  //Método que confirma el borrado de dicho docuemnto
+  void _confirmarBorrado(Documento doc) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Eliminar documento"),
+        content: Text("¿Seguro que quieres borrar '${doc.nombre}'?"),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancelar")),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () async {
+              Navigator.pop(context);
+              bool exito = await _docService.borrarDocumento(doc.id!);
+              if (exito) {
+                _refrescarDocs();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Eliminado correctamente"), backgroundColor: Colors.green),
+                );
+              }
+            },
+            child: const Text("Eliminar", style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildErrorState() {
-    return const Center(
-      child: Text(
-        "Error al conectar con el servidor",
-        style: TextStyle(color: Colors.red),
-      ),
-    );
-  }
-
-  // --- LÓGICA DE ICONOS ---
-
+  //Método que dependiendo el tipo de docuemnto, selecciona su icono
   Widget _getIconForType(String tipo) {
     switch (tipo.toUpperCase()) {
-      case 'PLANO':
-        return const Icon(Icons.architecture, color: Colors.blue, size: 35);
-      case 'LICENCIA':
-        return const Icon(Icons.verified_user, color: Colors.teal, size: 35);
-      case 'CONTRATO':
-        return const Icon(Icons.gavel, color: Colors.brown, size: 35);
-      case 'PRESUPUESTO':
-        return const Icon(Icons.request_quote, color: Colors.green, size: 35);
-      default:
-        return const Icon(Icons.description, color: Colors.grey, size: 35);
+      case 'PLANO': return const Icon(Icons.architecture, color: Colors.blue, size: 35);
+      case 'LICENCIA': return const Icon(Icons.verified_user, color: Colors.teal, size: 35);
+      case 'CONTRATO': return const Icon(Icons.gavel, color: Colors.brown, size: 35);
+      default: return const Icon(Icons.description, color: Colors.grey, size: 35);
     }
   }
 
-  // --- ACCIONES (SUBIR, ABRIR, BORRAR) ---
-
-  Future<void> _subirArchivo() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'png', 'xlsx'],
-    );
-
-    if (result != null && result.files.single.path != null) {
-      File file = File(result.files.single.path!);
-
-      // Diálogo para elegir el tipo de ENUM
-      String? tipoElegido = await showDialog<String>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: const Text("Selecciona el tipo"),
-          children: ["PLANO", "LICENCIA", "CONTRATO", "PRESUPUESTO", "OTROS"]
-              .map(
-                (t) => SimpleDialogOption(
-                  onPressed: () => Navigator.pop(context, t),
-                  child: Text(t),
-                ),
-              )
-              .toList(),
-        ),
-      );
-
-      if (tipoElegido != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text("Subiendo...")));
-
-        bool exito = await _docService.subirArchivo(
-          file,
-          widget.obra.id!,
-          tipoElegido,
-        );
-
-        if (exito) {
-          _refrescarDocs();
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("✅ ¡Subido!"),
-                backgroundColor: Colors.green,
-              ),
-            );
-          }
-        }
-      }
-    }
-  }
-
+  //Método para abrir documentos
   Future<void> _abrirDoc(Documento doc) async {
     final Uri url = Uri.parse(doc.url);
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("No se pudo abrir el archivo")),
-        );
-      }
     }
   }
 
-  Future<void> _confirmarBorrado(Documento doc) async {
-    bool? borrar = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text("¿Eliminar archivo?"),
-        content: Text("¿Estás seguro de borrar ${doc.nombre}?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text("CANCELAR"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text("BORRAR", style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
+  //Método que indica que no hay documentos en la obra
+  Widget _buildEmptyState() {
+    return const Center(child: Text("No hay documentos"));
+  }
 
-    if (borrar == true) {
-      bool ok = await _docService.eliminarDocumento(doc.id!);
-      if (ok) {
-        _refrescarDocs();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Archivo eliminado"),
-              backgroundColor: Colors.orange,
+  //Método para cargar documentos
+  void _mostrarDialogoFormulario() {
+  final _formKey = GlobalKey<FormState>();
+  String nombre = "";
+  String url = "";
+  String? tipoSeleccionado = "PLANO"; 
+  final List<String> tipos = ["PLANO", "LICENCIA", "CONTRATO", "PRESUPUESTO", "OTRO"];
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text("Registrar Nuevo Documento"),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              decoration: const InputDecoration(labelText: "Nombre del documento"),
+              onSaved: (val) => nombre = val!,
+              validator: (val) => val!.isEmpty ? "Campo obligatorio" : null,
             ),
-          );
-        }
-      }
-    }
-  }
+            TextFormField(
+              decoration: const InputDecoration(labelText: "URL del archivo (PDF)"),
+              onSaved: (val) => url = val!,
+              validator: (val) => val!.isEmpty ? "Campo obligatorio" : null,
+            ),
+            DropdownButtonFormField<String>(
+              value: tipoSeleccionado,
+              decoration: const InputDecoration(labelText: "Tipo de documento"),
+              items: tipos.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+              onChanged: (val) => tipoSeleccionado = val,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancelar")),
+        ElevatedButton(
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              _formKey.currentState!.save();
+              _docService.guardarDocumento(
+                obraId: widget.obra.id,
+                nombre: nombre,
+                tipo: tipoSeleccionado!,
+                url: url
+              ).then((_) {
+                Navigator.pop(context);
+                _refrescarDocs();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Documento registrado con éxito")),
+                );
+              });
+            }
+          },
+          child: const Text("Guardar"),
+        ),
+      ],
+    ),
+  );
+}
 }

@@ -13,23 +13,27 @@ import java.util.List;
 @RequestMapping("/api/fase")
 public class FaseController {
 
+    /**
+     * Controlador REST para la gestión de Fases.
+     * Expone los endpoints de la API para el consumo desde el cliente móvil.
+     */
+
     @Autowired
     private FaseService faseService;
 
+    /**
+     * Metodo usado para Listar todas las fases de una obra
+     */
     @GetMapping("/obra/{id}")
     public ResponseEntity<List<Fase>> obtenerFasesObra(@PathVariable Long id) {
         return ResponseEntity.ok(faseService.listarPorObra(id));
     }
 
-    @PatchMapping("/{id}/progreso")
-    public ResponseEntity<Fase> cambiarProgreso(@PathVariable Long id, @RequestParam Integer porcentaje) {
-        Fase actualizada = faseService.actualizarProgreso(id, porcentaje);
-        return (actualizada != null) ? ResponseEntity.ok(actualizada) : ResponseEntity.notFound().build();
-    }
-
-    @PatchMapping("/{id}/completar")
-    public ResponseEntity<Fase> marcarComoCompletada(@PathVariable Long id, @RequestParam boolean estado) {
-        Fase actualizada = faseService.completarFase(id, estado);
-        return (actualizada != null) ? ResponseEntity.ok(actualizada) : ResponseEntity.notFound().build();
+    /**
+     * Metodo usado para actualizar el estado de una fase
+     */
+    @PutMapping("/{id}/estado")
+    public ResponseEntity<Fase> cambiarEstado(@PathVariable Long id, @RequestParam int porcentaje){
+        return ResponseEntity.ok(faseService.cambiarEstado(id, porcentaje));
     }
 }

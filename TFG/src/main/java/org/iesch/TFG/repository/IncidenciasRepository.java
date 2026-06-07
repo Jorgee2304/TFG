@@ -11,8 +11,15 @@ import java.util.List;
 @Repository
 public interface IncidenciasRepository extends JpaRepository<Incidencia, Long> {
 
+    /**
+     * Repositorio para la persistencia de la entidad Incidencias.
+     * Proporciona operaciones CRUD base mediante JpaRepository.
+     */
+
+    //Lista las incidencias de una obra
     List<Incidencia> findByObraId(Long obraId);
 
-    @Query("SELECT COUNT(i) FROM Incidencia i WHERE i.obra.id = :obraId AND i.estado != 'CERRADA'")
+    //Lista las obras resueltas
+    @Query("SELECT COUNT(i) FROM Incidencia i WHERE i.obra.id = :obraId AND i.estado != 'RESUELTA'")
     Integer countByObraId(@Param("obraId") Long obraId);
 }

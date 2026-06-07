@@ -1,12 +1,17 @@
+// ignore_for_file: unnecessary_non_null_assertion
+
 import 'package:constructora_tfg/models/empresa.dart';
 import 'package:constructora_tfg/models/obra.dart';
 import 'package:constructora_tfg/services/empresa_service.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+//Clase que muestra las empresas y trabajadores de cada obra
 class PageEmpresas extends StatefulWidget {
-  final Obra obra; // Pasamos la obra seleccionada para tener su ID
+  final Obra obra;
+  final bool esAdmin;
 
-  const PageEmpresas({super.key, required this.obra});
+  const PageEmpresas({super.key, required this.obra, required this.esAdmin});
 
   @override
   State<PageEmpresas> createState() => _PageEmpresasState();
@@ -29,10 +34,12 @@ class _PageEmpresasState extends State<PageEmpresas> {
       body: FutureBuilder<List<Empresa>>(
         future: _futureEmpresas,
         builder: (context, snapshot) {
+          //Verificamos que se hayan obtenido bien los datos
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(color: Colors.deepOrange),
             );
+            //En caso de error, mostramos el fallo
           } else if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
@@ -43,6 +50,7 @@ class _PageEmpresasState extends State<PageEmpresas> {
 
           final empresas = snapshot.data!;
 
+          //Creamos cada carta, según las empresas
           return ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: empresas.length,
@@ -56,6 +64,7 @@ class _PageEmpresasState extends State<PageEmpresas> {
     );
   }
 
+  //Widget para crear cada Carta de empresa
   Widget _buildCardEmpresa(Empresa empresa) {
     return Card(
       elevation: 3,
@@ -80,7 +89,7 @@ class _PageEmpresasState extends State<PageEmpresas> {
             style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
           ),
           const SizedBox(height: 10),
-          // Listamos los empleados que vienen dentro de la empresa
+          //Listamos los empleados que vienen dentro de la empresa
           ...empresa.empleados.map(
             (empleado) => ListTile(
               contentPadding: EdgeInsets.zero,
@@ -90,14 +99,30 @@ class _PageEmpresasState extends State<PageEmpresas> {
               trailing: empleado.telefono != null
                   ? IconButton(
                       icon: const Icon(Icons.phone, color: Colors.green),
-                      onPressed: () {
-                        // Aquí iría la lógica para llamar
-                        print("Llamando a ${empleado.telefono}");
+                      //Al pulsar el boton de llamar, se abre la
+                      //app de telefono para realizar la llamada
+                      onPressed: () async {
+                        final Uri telefonoUri = Uri(
+                          scheme: 'tel',
+                          path: empleado
+                              .telefono,
+                        );
+                        if (await canLaunchUrl(telefonoUri)) {
+                          await launchUrl(telefonoUri);
+                        } else {
+                          //En caso de que no se pueda acceder, muestra mensaje
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("No se puede realizar la llamada"),
+                            ),
+                          );
+                        }
                       },
                     )
                   : null,
             ),
           ),
+          //En caso de que no haya empleados, mostramos que la empresa esta vacía
           if (empresa.empleados.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 8.0),

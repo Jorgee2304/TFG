@@ -9,6 +9,12 @@ import java.util.List;
 @Table(name = "empleados")
 public class Empleado {
 
+    /**
+     * Entidad JPA que representa a un empleado dentro de la organización.
+     * Mapea la tabla 'empleados' y establece una relación de pertenencia
+     * con la entidad 'Empresa' mediante la clave foránea 'empresa_id'.
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

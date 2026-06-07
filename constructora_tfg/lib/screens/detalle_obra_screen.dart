@@ -1,70 +1,53 @@
-import 'package:constructora_tfg/services/incidencia_servide.dart';
+import 'package:constructora_tfg/models/obra.dart';
+import 'package:constructora_tfg/screens/pages/page_documentos.dart';
+import 'package:constructora_tfg/screens/pages/page_empresas.dart';
+import 'package:constructora_tfg/screens/pages/page_gestion.dart';
+import 'package:constructora_tfg/screens/pages/page_resumen.dart';
 import 'package:flutter/material.dart';
-import '../models/obra.dart';
-import '../models/incidencia.dart';
 
+//Clase que gestiona los detalles de las obras,
+//tiene un menú inferior para mostrar sus páginas
 class DetalleObraScreen extends StatefulWidget {
   final Obra obra;
-  const DetalleObraScreen({super.key, required this.obra});
+  final bool esAdmin;
+
+  const DetalleObraScreen({super.key, required this.obra, required this.esAdmin});
 
   @override
   State<DetalleObraScreen> createState() => _DetalleObraScreenState();
 }
 
 class _DetalleObraScreenState extends State<DetalleObraScreen> {
-  final IncidenciaService _incidenciaService = IncidenciaService();
-  late Future<List<Incidencia>> _incidenciasFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _incidenciasFuture = _incidenciaService.listarPorObra(widget.obra.id);
-  }
+  int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    // Definimos las páginas que vamos a mostrar
+    final List<Widget> pages = [
+      PageResumen(obra: widget.obra, esAdmin: widget.esAdmin),
+      PageEmpresas(obra: widget.obra, esAdmin: widget.esAdmin),
+      PageDocumentos(obra: widget.obra, esAdmin: widget.esAdmin),
+      PageGestion(obra: widget.obra, esAdmin: widget.esAdmin),
+    ];
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.obra.nombre)),
-      body: Column(
-        children: [
-          // Info de la obra
-          ListTile(
-            title: const Text("Dirección", style: TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text(widget.obra.direccion),
-            leading: const Icon(Icons.location_on),
-          ),
-          const Divider(),
-          const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Text("Incidencias Reportadas", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          ),
-          // Lista de incidencias
-          Expanded(
-            child: FutureBuilder<List<Incidencia>>(
-              future: _incidenciasFuture,
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-                if (snapshot.data!.isEmpty) return const Center(child: Text("Sin incidencias"));
-                
-                return ListView.builder(
-                  itemCount: snapshot.data!.length,
-                  itemBuilder: (context, index) {
-                    final inc = snapshot.data![index];
-                    return ListTile(
-                      title: Text(inc.titulo),
-                      subtitle: Text(inc.descripcion),
-                      trailing: Chip(label: Text(inc.estado.name)),
-                    );
-                  },
-                );
-              },
-            ),
-          )
+      
+      //El cuerpo cambia según la pestaña seleccionada
+      body: pages[_currentIndex],
+
+      //Menú inferior para seleccionar las pestañas
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed, 
+        currentIndex: _currentIndex,
+        selectedItemColor: Colors.deepOrange,
+        onTap: (index) => setState(() => _currentIndex = index),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.info), label: "Resumen"),
+          BottomNavigationBarItem(icon: Icon(Icons.business), label: "Empresas"),
+          BottomNavigationBarItem(icon: Icon(Icons.description), label: "Docs"),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: "Gestión"),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () { /* Aquí abriremos un diálogo para crear incidencia */ },
-        child: const Icon(Icons.add_alert),
       ),
     );
   }

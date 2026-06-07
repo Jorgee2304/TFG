@@ -13,50 +13,37 @@ import java.util.List;
 @Service
 public class FaseService {
 
+    /**
+     * Servicio que centraliza la lógica de negocio de lsa Fases.
+     * Garantiza la integridad de datos mediante transacciones.
+     */
+
     @Autowired
     private FaseRepository faseRepository;
 
+    /**
+     * Listar fases de una obra
+     */
     public List<Fase> listarPorObra(Long obraId) {
         return faseRepository.findByObraId(obraId);
     }
 
-    public Fase actualizarProgreso(Long id, Integer nuevoPorcentaje) {
-        return faseRepository.findById(id).map(fase -> {
-            fase.setPorcentaje(nuevoPorcentaje);
-
-            // Si llega al 100%, marcamos automáticamente como completada
-            if (nuevoPorcentaje == 100) {
-                fase.setCompletada(true);
-            } else if (nuevoPorcentaje == 0) {
-                fase.setCompletada(false);
-            }
-
-            sincronizarEstado(fase, nuevoPorcentaje);
-            return faseRepository.save(fase);
-        }).orElse(null);
-    }
-    // Método para cuando pulsas el Checkbox
-    public Fase completarFase(Long id, boolean estado) {
-        return faseRepository.findById(id).map(fase -> {
-            fase.setCompletada(estado);
-
-            // Si marcas completado, el progreso sube al 100 automáticamente
-            int porcentaje = estado ? 100 : 0;
-            fase.setPorcentaje(porcentaje);
-
-            sincronizarEstado(fase, porcentaje);
-            return faseRepository.save(fase);
-        }).orElse(null);
-    }
-
-    // MÉTODO AUXILIAR: Evita repetir código y mantiene la coherencia
-    private void sincronizarEstado(Fase fase, int porcentaje) {
-        if (porcentaje <= 0) {
-            fase.setEstado(Estado.PENDIENTE);
-        } else if (porcentaje < 100) {
-            fase.setEstado(Estado.EN_PROCESO);
-        } else {
-            fase.setEstado(Estado.COMPLETADA);
+    /**
+     * Cambia el estado de una Fase
+     */
+    public  Fase cambiarEstado(Long id, int porcentaje) {
+        Estado estado;
+        if (porcentaje==100){
+            estado = Estado.COMPLETADA;
+        }else if(porcentaje<100 & porcentaje>0){
+            estado = Estado.EN_PROCESO;
+        }else {
+            estado = Estado.PENDIENTE;
         }
+        return faseRepository.findById(id).map(fase -> {
+            fase.setPorcentaje(porcentaje);
+            fase.setEstado(estado);
+            return faseRepository.save(fase);
+        }).orElse(null);
     }
 }

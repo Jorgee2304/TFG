@@ -1,3 +1,4 @@
+//Clase modelo que respresenta la entidad Obra
 class Obra {
   final int id;
   final String nombre;
@@ -15,6 +16,8 @@ class Obra {
     required this.fechaInicio
   });
 
+  //Esta función convierte el JSON que envía el 
+  //servidor en un objeto que Flutter entiende.
   factory Obra.fromJson(Map<String, dynamic> json){
     return Obra(
       id: json['id'],

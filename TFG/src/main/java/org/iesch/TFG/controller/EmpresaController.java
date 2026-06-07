@@ -16,6 +16,11 @@ import java.util.List;
 @RequestMapping("/api/empresa")
 public class EmpresaController {
 
+    /**
+     * Controlador REST para la gestión de Empresas.
+     * Expone los endpoints de la API para el consumo desde el cliente móvil.
+     */
+
     @Autowired
     private EmpresaService empresaService;
 
@@ -59,7 +64,9 @@ public class EmpresaController {
         return ResponseEntity.noContent().build();
     }
 
-    //Listar empleados por empresa
+    /**
+     * Metodo usado para listar los empleados de una empresa
+     */
     @GetMapping("/{id}/empleados")
     public ResponseEntity<List<Empleado>> listarEmpleadosDeEmpresa(@PathVariable Long id) {
         // Primero comprobamos si la empresa existe (opcional pero profesional)

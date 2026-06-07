@@ -8,6 +8,13 @@ import java.time.LocalDateTime;
 
 @Entity
 public class Incidencia {
+
+    /**
+     * Entidad JPA que representa una incidencia detectada en obra.
+     * Mapea la tabla 'incidencia' y permite el seguimiento del estado de los problemas
+     * reportados, estableciendo una relación Many-to-One con la entidad 'Obra'.
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

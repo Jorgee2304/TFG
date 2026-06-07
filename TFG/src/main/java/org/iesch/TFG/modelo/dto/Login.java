@@ -2,6 +2,10 @@ package org.iesch.TFG.modelo.dto;
 
 public class Login {
 
+    /**
+     * Obtiene los datos del usuario para comprobar el login
+     */
+
     private String email;
     private String password;
 

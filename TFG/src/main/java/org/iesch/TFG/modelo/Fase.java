@@ -8,6 +8,13 @@ import org.iesch.TFG.modelo.enums.Estado;
 @Table(name = "fases")
 public class Fase {
 
+    /**
+     * Entidad JPA que representa una fase específica dentro de una obra.
+     * Mapea la tabla 'fases' y define el estado de avance y porcentaje de ejecución.
+     * Establece una relación Many-to-One con la entidad 'Obra' para el control
+     * de la secuencia constructiva.
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,8 +25,6 @@ public class Fase {
     @Enumerated(EnumType.STRING)
     private Estado estado;
 
-    private boolean completada;
-
     @ManyToOne
     @JoinColumn(name = "obra_id")
     @JsonIgnoreProperties({"fases", "cliente", "presupuesto", "latitud", "longitud", "direccion", "fechaInicio", "fechaFin"})
@@ -28,13 +33,12 @@ public class Fase {
     public Fase() {
     }
 
-    public Fase(Long id, String nombre, Integer porcentaje, Estado estado, Obra obra, Boolean completada) {
+    public Fase(Long id, String nombre, Integer porcentaje, Estado estado, Obra obra) {
         this.id = id;
         this.nombre = nombre;
         this.porcentaje = porcentaje;
         this.estado = estado;
         this.obra = obra;
-        this.completada = completada;
     }
 
     public Long getId() {
@@ -77,14 +81,6 @@ public class Fase {
         this.obra = obra;
     }
 
-    public boolean isCompletada() {
-        return completada;
-    }
-
-    public void setCompletada(boolean completada) {
-        this.completada = completada;
-    }
-
     @Override
     public String toString() {
         return "Fase{" +
@@ -92,7 +88,6 @@ public class Fase {
                 ", nombre='" + nombre + '\'' +
                 ", porcentaje=" + porcentaje +
                 ", estado=" + estado +
-                ", completada=" + completada +
                 ", obra=" + obra +
                 '}';
     }

@@ -1,6 +1,8 @@
 import 'package:constructora_tfg/services/obra_service.dart';
 import 'package:flutter/material.dart';
 
+//Clase dedicada qa la creción de un formulario
+//para crear nuevas obras
 class FormularioCrearObra extends StatefulWidget {
   final int usuarioId;
   const FormularioCrearObra({super.key, required this.usuarioId});
@@ -11,6 +13,7 @@ class FormularioCrearObra extends StatefulWidget {
 
 class _FormularioCrearObraState extends State<FormularioCrearObra> {
   final _formKey = GlobalKey<FormState>();
+  //Creamos los controladores para guardar los datos
   final TextEditingController _nombreController = TextEditingController();
   final TextEditingController _direccionController = TextEditingController();
   final TextEditingController _localidadController = TextEditingController();
@@ -19,30 +22,6 @@ class _FormularioCrearObraState extends State<FormularioCrearObra> {
   final TextEditingController _presupuestoController = TextEditingController();
   DateTime? _fechaInicio;
   DateTime? _fechaFin;
-
-  void _guardar() async {
-    if (_formKey.currentState!.validate()) {
-      final nuevaObra = {
-        "nombre": _nombreController.text,
-        "direccion": _direccionController.text,
-        "localidad": _localidadController.text,
-        "latitud": double.tryParse(_latitudController.text),
-        "longitud": double.tryParse(_longitudController.text),
-        "presupuesto": double.tryParse(_presupuestoController.text),
-        "fechaInicio": _fechaInicio?.toIso8601String(),
-        "fechaFin": _fechaFin?.toIso8601String(),
-        "cliente":{"id": widget.usuarioId},
-      };
-
-      bool exito = await ObraService().crearObra(nuevaObra);
-      if (exito && mounted) {
-        Navigator.pop(context, true);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text("✅ Obra guardada")));
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +37,8 @@ class _FormularioCrearObraState extends State<FormularioCrearObra> {
           child: Column(
             children: [
               _buildInput(
+                //Creamos el formulario con todos los datos de una obra
+                //para guardar todos sus nuevos datos
                 _nombreController,
                 "Nombre de la obra",
                 Icons.business,
@@ -94,7 +75,7 @@ class _FormularioCrearObraState extends State<FormularioCrearObra> {
                 ],
               ),
 
-              // Selectores de fecha para fecha_inicio y fecha_fin
+              //Selectores de fecha para fecha_inicio
               ListTile(
                 title: Text(
                   _fechaInicio == null
@@ -135,6 +116,7 @@ class _FormularioCrearObraState extends State<FormularioCrearObra> {
     );
   }
 
+  //Método para crear los campos de texto
   Widget _buildInput(
     TextEditingController controller,
     String label,
@@ -151,8 +133,35 @@ class _FormularioCrearObraState extends State<FormularioCrearObra> {
           prefixIcon: Icon(icon),
           border: const OutlineInputBorder(),
         ),
+        //Validación obligatoria
         validator: (v) => v!.isEmpty ? "Campo obligatorio" : null,
       ),
     );
+  }
+
+  //Método para guardar los datos en una obra
+  void _guardar() async {
+    if (_formKey.currentState!.validate()) {
+      final nuevaObra = {
+        "nombre": _nombreController.text,
+        "direccion": _direccionController.text,
+        "localidad": _localidadController.text,
+        "latitud": double.tryParse(_latitudController.text),
+        "longitud": double.tryParse(_longitudController.text),
+        "presupuesto": double.tryParse(_presupuestoController.text),
+        "fechaInicio": _fechaInicio?.toIso8601String(),
+        "fechaFin": _fechaFin?.toIso8601String(),
+        "cliente":{"id": widget.usuarioId},
+      };
+
+      //Comprobamos que se haya creado la obra correctamente
+      bool exito = await ObraService().crearObra(nuevaObra);
+      if (exito && mounted) {
+        Navigator.pop(context, true);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Obra guardada")));
+      }
+    }
   }
 }

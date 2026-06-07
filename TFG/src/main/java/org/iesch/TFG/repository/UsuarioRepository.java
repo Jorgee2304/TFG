@@ -9,7 +9,11 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
-    //Usuario findByEmail(String email);
+    /**
+     * Repositorio para la persistencia de la entidad Usuario.
+     * Proporciona operaciones CRUD base mediante JpaRepository.
+     */
 
+    //Muestra un usuario por su email
     Optional<Usuario> findByEmail(String email);
 }

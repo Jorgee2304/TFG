@@ -10,6 +10,13 @@ import java.util.List;
 @Table(name = "obras")
 public class Obra {
 
+    /**
+     * Entidad JPA que actúa como núcleo del sistema, representando una Obra de construcción.
+     * Mapea la tabla 'obras' y gestiona la relación Many-to-One con el 'Usuario' (cliente)
+     * y la relación Many-to-Many con la entidad 'Empresa', permitiendo la asignación
+     * multientidad de subcontratas a un mismo proyecto.
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

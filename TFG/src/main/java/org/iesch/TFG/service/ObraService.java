@@ -21,6 +21,11 @@ import java.util.Optional;
 @Service
 public class ObraService {
 
+    /**
+     * Servicio que centraliza la lógica de negocio de las Obras.
+     * Garantiza la integridad de datos mediante transacciones.
+     */
+
     @Autowired
     private ObraRepository obraRepository;
 
@@ -39,31 +44,37 @@ public class ObraService {
     @Autowired
     private EmpleadoRepository empleadoRepository;
 
-    //Listamos todas las obras
+    /**
+     * Muestra todas las obras en la base de datos
+     */
     public List<Obra> listarTodas() {
         List<Obra> obras = obraRepository.findAll();
         return obras;
     }
 
-    //Listamos obra por ID
+    /**
+     * Obtiene los datos de una obra por du identificador
+     */
     public Obra listarPorId(Long id) {
         return obraRepository.findById(id).orElse(null);
     }
 
-    //Listar obras por Id del cliente
+    /**
+     * Obtiene los datos de las obras de un usuario en concreto
+     */
     public List<Obra> listarPorIdCliente(Long id) {
         List<Obra> obras = obraRepository.findByClienteId(id);
         return obras;
     }
 
-    // Creamos una obra
+    /**
+     * Creamos una nueva obra, creando automaticamente sus fases
+     * */
     @Transactional
     public Obra crearObraConFases(Obra obra) {
         Obra guardada = obraRepository.save(obra);
-
         // Creamos fases por defecto automáticamente
         List<String> nombresFases = List.of("Cimentación", "Estructura", "Cerramientos", "Instalaciones");
-
         for (String nombre : nombresFases) {
             Fase fase = new Fase();
             fase.setNombre(nombre);
@@ -72,11 +83,12 @@ public class ObraService {
             fase.setObra(guardada);
             faseRepository.save(fase);
         }
-
         return guardada;
     }
 
-    //Eliminamos una obra
+    /**
+     * Elimina una obra segun su identificador
+     */
     public void borrarObra(Long id) {
         Obra obra = obraRepository.findById(id).orElse(null);
         if (obra != null){
@@ -85,17 +97,7 @@ public class ObraService {
         }
     }
 
-    //Asignamos una empresa a la obra
-    public Obra asignarEmpresaAObra(Long obraId, Long empresaId) {
-        Obra obra = obraRepository.findById(obraId)
-                .orElseThrow(() -> new RuntimeException("Obra no encontrada"));
-        Empresa empresa = empresaRepository.findById(empresaId)
-                .orElseThrow(() -> new RuntimeException("Empresa no encontrada"));
-
-        obra.getEmpresas().add(empresa);
-        return obraRepository.save(obra);
-    }
-
+    //Actualizamos los datos de una obra
     public Obra actualizarObra(Long id, Obra obra) {
         //Buscamos la obra en la BD
         Obra obraBD = obraRepository.findById(id).orElse(null);
@@ -114,6 +116,9 @@ public class ObraService {
         return obraBD;
     }
 
+    /**
+     * Calculamos el progreso de la obra, devolviendo la suma de estos
+     */
     public Double calcularProgresoGlobal(Long obraId) {
         List<Fase> fases = faseRepository.findByObraId(obraId);
 
@@ -128,39 +133,49 @@ public class ObraService {
         return suma / fases.size();
     }
 
+    /**
+     * Muestra las esmpresas de una obra en concreto
+     */
     public List<Empresa> listarEmpresas(Long id) {
         return obraRepository.findById(id)
                 .map(obra -> obra.getEmpresas())
                 .orElse(new ArrayList<>());
     }
 
+    /**
+     * Vincula un cliente con una obra
+     */
     public Obra vincularClienteObra(Long id, Long usuarioId) {
-        // 1. Buscamos si existe la obra
+        //Buscamos si existe la obra
         Obra obra = obraRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Obra no encontrada"));
 
-        // 2. Buscamos el usuario (el admin que está logueado en el Oppo)
+        //Buscamos el usuario
         Usuario admin = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // 3. ACTUALIZAMOS EL DUEÑO
+        //ACTUALIZAMOS EL DUEÑO
         obra.setCliente(admin);
 
-        // 4. GUARDAMOS LOS CAMBIOS
+        //GUARDAMOS LOS CAMBIOS
         Obra obraActualizada = obraRepository.save(obra);
 
         return obraActualizada;
     }
 
+    /**
+     *  Devolvemos el resumen de una obra
+     **/
     public ResumenObraDTO obtenerResumen(Long id) {
-        // 1.Calculamos el porcentaje medio de la fase de obra
+        //Calculamos el porcentaje medio de la fase de obra
         Double porcentaje = faseRepository.calcularProgesoMedio(id);
         if (porcentaje==null) porcentaje= 0.0;
 
-        // 2.Contamos las incidencias
+        //Contamos las incidencias
         int incidencias = incidenciasRepository.countByObraId(id);
 
-        // 3.Suamamos los trabajadores de todas las empresas
+
+        //Suamamos los trabajadores de todas las empresas
         int trabajadores = empleadoRepository.contarEmpleadosRealesPorObra(id);
 
         ResumenObraDTO resumen = new ResumenObraDTO(porcentaje, incidencias, trabajadores);

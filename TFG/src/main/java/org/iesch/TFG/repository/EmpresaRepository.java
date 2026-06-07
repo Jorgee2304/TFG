@@ -11,4 +11,10 @@ import java.util.List;
 
 @Repository
 public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
+
+    /**
+     * Repositorio para la persistencia de la entidad Empresa.
+     * Proporciona operaciones CRUD base mediante JpaRepository.
+     */
+
 }

@@ -9,7 +9,9 @@
 # packages, and plugins designed to encourage good coding practices.
 analyzer:
   errors:
+    curly_braces_in_flow_control_structures: ignore
     dead_code: ignore
+    dead_null_aware_expression: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:

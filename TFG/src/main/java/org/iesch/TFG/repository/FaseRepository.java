@@ -11,10 +11,18 @@ import java.util.List;
 @Repository
 public interface FaseRepository extends JpaRepository<Fase, Long> {
 
+    /**
+     * Repositorio para la persistencia de la entidad Fase.
+     * Proporciona operaciones CRUD base mediante JpaRepository.
+     */
+
+    //Lista las fases por Obra
     List<Fase> findByObraId(Long id);
 
+    //Elimina una Obra por su ID
     void deleteByObraId(Long id);
 
+    //Calcula el progreso medio
     @Query("SELECT AVG(f.porcentaje) FROM Fase f WHERE f.obra.id = :obraId")
     Double calcularProgesoMedio(@Param("obraId") Long obraId);
 }

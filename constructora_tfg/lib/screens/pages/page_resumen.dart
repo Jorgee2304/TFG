@@ -1,4 +1,4 @@
-// ignore_for_file: dead_code
+// ignore_for_file: dead_null_aware_expression
 
 import 'package:constructora_tfg/models/clima.dart';
 import 'package:constructora_tfg/services/clima_service.dart';
@@ -8,9 +8,11 @@ import '../../models/obra.dart';
 import '../../models/resumen.dart';
 import '../../services/resumen_service.dart';
 
+//pagina dedicada a mostrar el resumen de la obra seleccionad
 class PageResumen extends StatefulWidget {
   final Obra obra;
-  const PageResumen({super.key, required this.obra});
+  final bool esAdmin;
+  const PageResumen({super.key, required this.obra, required this.esAdmin});
 
   @override
   State<PageResumen> createState() => _PageResumenState();
@@ -26,43 +28,13 @@ class _PageResumenState extends State<PageResumen> {
   void initState() {
     super.initState();
 
+    //Cargamos los datos para la API del tiempo
     String ciudad = (widget.obra.localidad ?? "").trim();
     if (ciudad.isEmpty) {
-      ciudad = 'Teruel';
+      ciudad = '';
     }
     _climaFuture = ClimaService().obtenerClima(ciudad);
     _cargarDatos();
-  }
-
-  void _cargarDatos() async {
-    final res = await _resumenService.obtenerResumen(widget.obra.id);
-    if (mounted) {
-      setState(() {
-        _resumen = res;
-        _cargando = false;
-      });
-    }
-  }
-
-  Future<void> _abrirMapa() async {
-    final String direccion = widget.obra.direccion;
-    final String localidad = widget.obra.localidad ?? "Teruel";
-
-    final String googleUrl =
-        "https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('$direccion, $localidad')}";
-
-    try {
-      final Uri uri = Uri.parse(googleUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        await launchUrl(uri, mode: LaunchMode.platformDefault);
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("No se pudo abrir el mapa: $e")));
-    }
   }
 
   @override
@@ -94,13 +66,13 @@ class _PageResumenState extends State<PageResumen> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          // 1. CABECERA CON IMAGEN, NOMBRE Y UBICACIÓN
+          //CABECERA CON IMAGEN, NOMBRE Y UBICACIÓN
           Stack(
             children: [
               Container(
                 height: 220,
                 width: double.infinity,
-                child: Image.network(
+                child: Image.asset(
                   _obtenerImagenFase(progreso),
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
@@ -113,7 +85,6 @@ class _PageResumenState extends State<PageResumen> {
                   ),
                 ),
               ),
-              // Capa de degradado para que el texto blanco sea legible
               Container(
                 height: 220,
                 decoration: BoxDecoration(
@@ -172,7 +143,7 @@ class _PageResumenState extends State<PageResumen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 2. BLOQUE DEL CLIMA
+                //BLOQUE DEL CLIMA
                 FutureBuilder<Clima?>(
                   future: _climaFuture,
                   builder: (context, snapshot) {
@@ -266,12 +237,12 @@ class _PageResumenState extends State<PageResumen> {
 
                 const SizedBox(height: 15),
 
-                // 3. TARJETA DE PROGRESO
+                //TARJETA DE PROGRESO
                 _buildCardEstado(progreso),
 
                 const SizedBox(height: 15),
 
-                // 4. AVISO DE INCIDENCIAS
+                //AVISO DE INCIDENCIAS
                 if (_resumen!.incidenciasAbiertas > 0)
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -299,7 +270,7 @@ class _PageResumenState extends State<PageResumen> {
 
                 const SizedBox(height: 20),
 
-                // 5. GRILLA DE INFO
+                //Tarjetas de información
                 Row(
                   children: [
                     Expanded(
@@ -322,7 +293,7 @@ class _PageResumenState extends State<PageResumen> {
 
                 const SizedBox(height: 25),
 
-                // 6. MAPA INTERACTIVO
+                //MAPA INTERACTIVO
                 const Text(
                   "Ubicación",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -338,8 +309,41 @@ class _PageResumenState extends State<PageResumen> {
     );
   }
 
-  // --- WIDGETS DE APOYO ---
+  //Método para cargar todos los datos del resumen de dicha obra
+  void _cargarDatos() async {
+    final res = await _resumenService.obtenerResumen(widget.obra.id);
+    if (mounted) {
+      setState(() {
+        _resumen = res;
+        _cargando = false;
+      });
+    }
+  }
 
+  //Método que una vez se pulsa en el boton de la ubicación
+  //se abre el mapa en el dispositivo
+  Future<void> _abrirMapa() async {
+    final String direccion = widget.obra.direccion;
+    final String localidad = widget.obra.localidad ?? "Teruel";
+
+    final String googleUrl =
+        "https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('$direccion, $localidad')}";
+
+    try {
+      final Uri uri = Uri.parse(googleUrl);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("No se pudo abrir el mapa: $e")));
+    }
+  }
+
+  //Método que crea una barra de progreso dependiendo la obra
   Widget _buildCardEstado(double progreso) {
     return Card(
       elevation: 4,
@@ -383,6 +387,7 @@ class _PageResumenState extends State<PageResumen> {
     );
   }
 
+  //Widgwt usado para poner datos claves en tarjetas pequeñas.
   Widget _buildSmallInfo(String label, String value, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -419,6 +424,7 @@ class _PageResumenState extends State<PageResumen> {
     );
   }
 
+  //Widegt que muestra un punto de entrada visual para servicios de geolocalización
   Widget _buildMapaInteractivo() {
     return InkWell(
       onTap: _abrirMapa,
@@ -470,6 +476,7 @@ class _PageResumenState extends State<PageResumen> {
     );
   }
 
+  //Widget de aviso rápido para mostrar estados, incidencias o advertencias.
   Widget _buildAlertaIcon(IconData icono, String texto, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -492,15 +499,16 @@ class _PageResumenState extends State<PageResumen> {
     );
   }
 
+  //Método que cambia la imágen dependiendo del progreso
   String _obtenerImagenFase(double progreso) {
-    if (progreso < 0.15) {
-      return "https://thecortenco.com/wp-content/uploads/2025/06/cimentacion-terreno-img.jpg";
-    } else if (progreso < 0.45) {
-      return "https://todorehabilitacion.com/wp-content/uploads/2023/10/encofrado-que-es.png";
-    } else if (progreso < 0.80) {
-      return "https://media.ambito.com/p/a101a9a3d4ff3ab5e80530320571785d/adjuntos/239/imagenes/042/863/0042863282/casa-construccion-propiedades-costos.jpg";
+    if (progreso < 15) {
+      return "assets/imagenes/cimentacion-terreno-img.jpg";
+    } else if (progreso < 45) {
+      return "assets/imagenes/encofrado-que-es.webp";
+    } else if (progreso < 80) {
+      return "assets/imagenes/casa-construccion-propiedades-costos.webp";
     } else {
-      return "https://casasinhaus.com/wp-content/uploads/2022/08/casas-prefabricadas-en-asturias-llanes-1.jpg";
+      return "assets/imagenes/casas-prefabricadas-en-asturias-llanes-1.jpg";
     }
   }
 }

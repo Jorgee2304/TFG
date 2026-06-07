@@ -9,6 +9,12 @@ import java.time.LocalDateTime;
 @Table(name = "documentos")
 public class Documento {
 
+    /**
+     * Entidad JPA que representa la tabla Documentos en la base de datos.
+     * Mapea la tabla 'documentos' y establece una relación de pertenencia
+     * mediante la clave foránea 'obra_id'
+     * */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

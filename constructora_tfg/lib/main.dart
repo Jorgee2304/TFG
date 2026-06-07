@@ -1,27 +1,66 @@
 import 'package:constructora_tfg/config/preferences.dart';
+import 'package:constructora_tfg/screens/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'screens.dart'; 
 
 //adb reverse tcp:8080 tcp:8080
+
+//Contenedor que guarda el tema, dependiendo de las Preferencias del usuario.
+final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(
+  Preferences.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+);
+
 void main() async{
+
+  //Comprueba que el canal de comunicación esta listo.
   WidgetsFlutterBinding.ensureInitialized();
-  await Preferences.init(); //Cargamos las preferencias
-  await Firebase.initializeApp();
+  //Cargamos las SharedPreferences
+  await Preferences.init(); 
+
+  //Inicializamos el SDK de Firebase para permitir el Login
+  await Firebase.initializeApp(); 
+
+  //Arrancamos la clase principal
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  @override                                   
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Constructora TFG',
-      debugShowCheckedModeBanner: false,
-      initialRoute: '/',
-      theme: ThemeData(), //Usamos el tema que hemos creado
-      home: const LoginScreen(), // Ponemos el Login como pantalla inicial
+
+    /** Constructor que escucha el themeNotifier, 
+    para cambiar el tema según las preferncias del usuario**/
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (_, currentMode, __) {
+        return MaterialApp(
+          title: 'Constructora TFG',
+
+          //Ocultamos la etiqueta de "Debuj"
+          debugShowCheckedModeBanner: false,
+
+          // Configuración de temas nativos 
+          themeMode: currentMode, //Escoge un tema segun nuestras preferencias
+
+          //Configuración del tema claro
+          theme: ThemeData(
+            brightness: Brightness.light,
+            primarySwatch: Colors.deepOrange,
+            scaffoldBackgroundColor: Colors.white,
+          ),
+
+          //Configuración del tema oscuro
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            primarySwatch: Colors.orange,
+          ),
+          
+          //Acceso al Splash screen de la app
+          home: const SplashScreen(), 
+        );
+      },
     );
   }
 }

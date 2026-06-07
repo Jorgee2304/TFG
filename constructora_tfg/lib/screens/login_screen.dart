@@ -1,11 +1,13 @@
+// ignore_for_file: unnecessary_null_comparison, dead_null_aware_expression, unnecessary_non_null_assertion
+
 import 'package:constructora_tfg/screens/menu_admin_screen.dart';
 import 'package:constructora_tfg/screens/menu_user_screen.dart';
 import 'package:constructora_tfg/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
-/// [LoginScreen] es la pantalla inicial de la aplicación.
-/// Permite a los usuarios autenticarse mediante credenciales tradicionales
-/// (correo y contraseña) o a través de Google Sign-In.
+//Pantalla inicial de la aplicación.
+//Permite a los usuarios autenticarse mediante credenciales tradicionales
+//(correo y contraseña) o a través de Google Sign-In.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -16,11 +18,11 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscureText = true;
 
-  // Controladores para los campos de texto del formulario.
+  //Controladores para los campos de texto del formulario.
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
 
-  // Servicio de autenticación para la conexión con el backend (Spring Boot/Java).
+  //Servicio de autenticación para la conexión con el servidor.
   final AuthService _authService = AuthService();
 
   @override
@@ -32,21 +34,21 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           children: [
             const SizedBox(height: 80),
-            // Sección del logotipo de la aplicación.
+            //Imágen del logo de la app
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.build, color: Colors.white, size: 40),
+              child: Image.asset('assets/logo/icono_app.png', width: 100, height: 100,),
             ),
             const SizedBox(height: 24),
             const Text(
-              "Gestobra PRO",
+              "GESTOBRA PRO",
               style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
+                fontSize: 35,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -1,
               ),
             ),
@@ -61,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 40),
 
-            // Contenedor principal del formulario de inicio de sesión.
+            //Formulario de inició de sesión
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
@@ -77,10 +79,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
+
+                  //Campo del correo, usado para iniciar sesion
                   TextField(
                     controller: _emailController,
                     autofillHints: const [AutofillHints.email],
-                    // Se omite autofillHints temporalmente para evitar problemas de rendimiento detectados en ciertos dispositivos.
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.person_outline),
                     ),
@@ -91,6 +94,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
+
+                  //Campo de la contraseña, se han ocultado los
+                  //carácteres para una mayor seguridad
                   TextField(
                     controller: _passController,
                     obscureText: _obscureText,
@@ -108,6 +114,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  
+                  //Botón para Iniciar Sesión
                   ElevatedButton(
                     onPressed: _handleLogin,
                     style: ElevatedButton.styleFrom(
@@ -130,22 +138,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  // Botón Google
+
+                  //Botón para iniciar sesión con GOOGLE
                   OutlinedButton.icon(
                     onPressed: () async {
-                      print("1. Iniciando Google con el backend de Java...");
-
-                      // 🚩 ESTA ES LA CLAVE: Llamamos a tu servicio, no a Firebase directamente
+                      
+                      //Llamamos al método para pasarle los datos de inicio de sesión
                       final usuario = await _authService.loginConGoogle();
 
-                      // Busca esto en tu login_screen.dart (el botón de Google)
+                      //Comprobamos que los datos no estan vacios y pasamos a la sigueinte página
                       if (usuario != null && usuario.id != null) {
                         _navegarSegunRol(
                           usuario.rol ?? 'USER',
                           usuario.email,
-                          usuario.id!, // ✅ ESTO ES UN INT. Esto quita el error de la imagen 4a9130.
+                          usuario.id!,
                         );
                       } else {
+
+                        //Si no obtenemos nada, mandamos mensaje de error.
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
@@ -173,24 +183,24 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// Maneja el proceso de inicio de sesión mediante credenciales (correo y contraseña).
-  ///
-  /// Realiza la validación de los campos y se comunica con el backend a través de [AuthService].
+  //Método para iniciar sesión, depués de pulsar el botón
   void _handleLogin() async {
     String email = _emailController.text.trim();
     String password = _passController.text.trim();
 
+    //Comporbamos que los datos no estan vacíos
     if (email.isEmpty || password.isEmpty) return;
 
     try {
-      print("📡 Conectando con el servidor Java...");
+      //usamos el método para iniciar sesión
       var user = await _authService.login(email, password);
 
       if (user != null) {
-        // Se asigna el rol del usuario obtenido de la respuesta, asignando 'USER' por defecto si es nulo.
+        //Dependiendo el ROl del usuario, pasamos a una pestaña u a otra
         _navegarSegunRol(user.rol ?? 'USER', email, user.id!);
       }
     } catch (e) {
+      //En caso de error, mostramos el error por pantalla
       print("❌ Error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Error de conexión con la base de datos")),
@@ -198,12 +208,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Redirige al usuario a la pantalla correspondiente en función de su rol.
-  ///
-  /// [rol] indica el nivel de acceso del usuario (por ejemplo, 'ADMIN' o 'USER').
+  //Dependiendo del ROL del usuario, entaremos a una página o a otra
   void _navegarSegunRol(String rol, String email, int id) {
     if (rol.toUpperCase() == 'ADMIN') {
-      print("👑 Acceso concedido: ADMINISTRADOR");
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -211,7 +218,6 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } else {
-      print("👷 Acceso concedido: CLIENTE");
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(

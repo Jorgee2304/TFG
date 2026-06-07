@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "366945180557-qd9lomlej206jq204kv5cvpueo02dqel.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.constructora_tfg",
+            "certificate_hash": "1ca5d2dab7b2ce65482a3decb292ee1bc8140efb"
+          }
+        },
+        {
           "client_id": "366945180557-mhvcvr07vr9ag0tr131h1qet8st19i6m.apps.googleusercontent.com",
           "client_type": 3
         }

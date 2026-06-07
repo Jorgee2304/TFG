@@ -1,8 +1,9 @@
+//Clase modelo que representa la entidad Empleado
 class Empleado {
   final int? id;
   final String nombre;
   final String cargo;
-  final String? telefono; // ¡Añadido!
+  final String? telefono; 
 
   Empleado({
     this.id,
@@ -11,7 +12,8 @@ class Empleado {
     this.telefono,
   });
 
-  // Este método pilla el JSON que manda Spring Boot y lo convierte en objeto Dart
+  //Esta función convierte el JSON que envía el 
+  //servidor en un objeto que Flutter entiende.  
   factory Empleado.fromJson(Map<String, dynamic> json) {
     return Empleado(
       id: json['id'],
@@ -21,7 +23,7 @@ class Empleado {
     );
   }
 
-  // Este método convierte el objeto Dart a JSON para enviarlo al servidor (POST/PUT)
+  //Esta función envía los datos al servidor
   Map<String, dynamic> toJson() {
     return {
       if (id != null) 'id': id,

@@ -2,51 +2,43 @@ import 'package:constructora_tfg/config/constants.dart';
 import 'package:dio/dio.dart';
 import '../models/empleado.dart';
 
+//Servicio encargado de la gestión de los empleados.
 class EmpleadoService {
+
+  //Inicializamos el cliente de RED
   final Dio _dio = Dio(
     BaseOptions(
-      baseUrl: Constants.apiBaseUrl, 
+
+      //Usamos la URL raiz del servidor
+      baseUrl: Constants.apiBaseUrl,
+
+      //Tiempo maximo para establecer conexión
       connectTimeout: const Duration(seconds: 15),
+
+      //Tiempo máximo para recibir la respuesta
       receiveTimeout: const Duration(seconds: 13),
     ),
   );
 
-  // --- LISTAR EMPLEADOS POR EMPRESA ---
+  //Método GET: Lista todos los empleados según la empresa
   Future<List<Empleado>> listarPorEmpresa(int empresaId) async {
     try {
-      // El endpoint que definimos en Java: /api/empresas/{id}/empleados
+      //Enviamos el endpoint añadiendo el identificador de la empresa
       final response = await _dio.get("/empresas/$empresaId/empleados");
-      List<dynamic> data = response.data;
-      return data.map((json) => Empleado.fromJson(json)).toList();
-    } catch (e) {
-      print("Error cargando personal de la empresa $empresaId: $e");
-      return [];
-    }
-  }
 
-  // --- CREAR EMPLEADO ASIGNADO A UNA EMPRESA ---
-  Future<bool> crearEmpleado(Empleado empleado, int empresaId) async {
-    try {
-      // Usamos el endpoint: POST /api/empleados/empresa/{id}
-      final response = await _dio.post(
-        "/empleados/empresa/$empresaId",
-        data: empleado.toJson(),
-      );
-      return response.statusCode == 201 || response.statusCode == 200;
-    } catch (e) {
-      print("Error creando empleado: $e");
-      return false;
-    }
-  }
+      //Verificación de la respuesta
+      if(response.statusCode == 200){
 
-  // --- ELIMINAR EMPLEADO ---
-  Future<bool> eliminarEmpleado(int id) async {
-    try {
-      final response = await _dio.delete("/empleados/$id");
-      return response.statusCode == 204 || response.statusCode == 200;
+        List<dynamic> data = response.data;
+        //Mapeamos la respuesta en nuestro modelo Empleado
+        return data.map((json) => Empleado.fromJson(json)).toList();
+      }
     } catch (e) {
-      print("Error eliminando empleado: $e");
-      return false;
+      //En caso de error, capturamos los fallos
+      print("Error cargando los empleados de la empresa $empresaId: $e");
     }
+    
+    //En caso de error devolvemos una lista vacía
+    return [];
   }
 }
